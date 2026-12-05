@@ -1,28 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Kolay Antigravity">
   <defs>
-    <radialGradient id="bg-glow" cx=".5" cy=".48" r=".52">
-      <stop offset="0" stop-color="#B86BFF" stop-opacity=".28"/>
-      <stop offset=".55" stop-color="#00F5FF" stop-opacity=".12"/>
-      <stop offset="1" stop-color="#0B0713" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="neon" x1="25" y1="28" x2="155" y2="154" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#00F5FF"/>
-      <stop offset=".5" stop-color="#B86BFF"/>
-      <stop offset="1" stop-color="#FF2BD6"/>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16132B"/>
+      <stop offset=".5" stop-color="#100E1A"/>
+      <stop offset="1" stop-color="#0B0A14"/>
     </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5" result="b1"/>
-      <feGaussianBlur stdDeviation="12" result="b2"/>
-      <feMerge>
-        <feMergeNode in="b2"/>
-        <feMergeNode in="b1"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <radialGradient id="ambient" cx=".5" cy=".46" r=".48">
+      <stop offset="0" stop-color="#B6A4FF" stop-opacity=".22"/>
+      <stop offset=".6" stop-color="#7FD1FF" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#100E1A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mark" x1="25" y1="28" x2="155" y2="154" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7FD1FF"/>
+      <stop offset=".52" stop-color="#B6A4FF"/>
+      <stop offset="1" stop-color="#E58B6C"/>
+    </linearGradient>
   </defs>
-  <rect width="256" height="256" rx="56" fill="#0B0713"/>
-  <rect width="256" height="256" rx="56" fill="url(#bg-glow)"/>
-  <g transform="translate(20 20) scale(1.2)" filter="url(#glow)">
-    <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="url(#neon)"/>
+  <rect width="256" height="256" rx="56" fill="url(#sky)"/>
+  <rect width="256" height="256" rx="56" fill="url(#ambient)"/>
+  <circle cx="54" cy="62" r="1.7" fill="#ECE9FF" opacity=".8"/>
+  <circle cx="202" cy="66" r="2.0" fill="#ECE9FF" opacity=".95"/>
+  <circle cx="44" cy="130" r="1.4" fill="#ECE9FF" opacity=".6"/>
+  <circle cx="208" cy="136" r="1.6" fill="#ECE9FF" opacity=".75"/>
+  <g transform="translate(20 20) scale(1.2)">
+    <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="url(#mark)"/>
   </g>
 </svg>

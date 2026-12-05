@@ -1,41 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="Kolay Antigravity">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B0713"/>
-      <stop offset=".55" stop-color="#140D26"/>
-      <stop offset="1" stop-color="#220F3A"/>
+      <stop offset="0" stop-color="#100E1A"/>
+      <stop offset=".55" stop-color="#1C1930"/>
+      <stop offset="1" stop-color="#16132B"/>
     </linearGradient>
     <radialGradient id="ambient" cx=".21" cy=".5" r=".55">
-      <stop offset="0" stop-color="#B86BFF" stop-opacity=".32"/>
-      <stop offset=".45" stop-color="#00F5FF" stop-opacity=".14"/>
-      <stop offset="1" stop-color="#0B0713" stop-opacity="0"/>
+      <stop offset="0" stop-color="#B6A4FF" stop-opacity=".24"/>
+      <stop offset=".55" stop-color="#7FD1FF" stop-opacity=".08"/>
+      <stop offset="1" stop-color="#100E1A" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="ambient2" cx=".85" cy=".2" r=".45">
-      <stop offset="0" stop-color="#FF2BD6" stop-opacity=".18"/>
-      <stop offset="1" stop-color="#0B0713" stop-opacity="0"/>
+    <radialGradient id="warm" cx=".84" cy=".24" r=".48">
+      <stop offset="0" stop-color="#D97757" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#100E1A" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="neon" x1="25" y1="28" x2="155" y2="154" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#00F5FF"/>
-      <stop offset=".5" stop-color="#B86BFF"/>
-      <stop offset="1" stop-color="#FF2BD6"/>
+    <linearGradient id="mark" x1="25" y1="28" x2="155" y2="154" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7FD1FF"/>
+      <stop offset=".52" stop-color="#B6A4FF"/>
+      <stop offset="1" stop-color="#E58B6C"/>
     </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="5" result="b1"/>
-      <feGaussianBlur stdDeviation="14" result="b2"/>
-      <feMerge>
-        <feMergeNode in="b2"/>
-        <feMergeNode in="b1"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
   </defs>
   <rect width="1200" height="360" rx="28" fill="url(#bg)"/>
   <rect width="1200" height="360" rx="28" fill="url(#ambient)"/>
-  <rect width="1200" height="360" rx="28" fill="url(#ambient2)"/>
-  <g transform="translate(115 48) scale(1.46)" filter="url(#glow)">
-    <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="url(#neon)"/>
+  <rect width="1200" height="360" rx="28" fill="url(#warm)"/>
+  <circle cx="96" cy="74" r="1.6" fill="#ECE9FF" opacity=".75"/>
+  <circle cx="348" cy="58" r="1.8" fill="#ECE9FF" opacity=".85"/>
+  <circle cx="88" cy="242" r="1.4" fill="#ECE9FF" opacity=".55"/>
+  <circle cx="1090" cy="84" r="1.8" fill="#ECE9FF" opacity=".7"/>
+  <circle cx="1020" cy="296" r="1.4" fill="#ECE9FF" opacity=".5"/>
+  <g transform="translate(115 48) scale(1.46)">
+    <path d="M144.248 149.062C151.748 154.688 162.998 150.938 152.685 140.625C121.748 110.625 128.31 28.125 89.8727 28.125C51.4352 28.125 57.9977 110.625 27.0602 140.625C15.8102 151.875 27.9977 154.688 35.4977 149.062C64.5602 129.375 62.6852 94.6875 89.8727 94.6875C117.06 94.6875 115.185 129.375 144.248 149.062Z" fill="url(#mark)"/>
   </g>
-  <text x="440" y="165" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#FFFFFF">Antigravity</text>
-  <text x="444" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#00F5FF" letter-spacing="4">REMOTE CONTROL</text>
-  <text x="444" y="272" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#BCAED8">Tam ekran · kendini güncelleyen hafif Android istemcisi</text>
+  <text x="440" y="165" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#F3EDE7">Antigravity</text>
+  <text x="444" y="218" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#7FD1FF" letter-spacing="4">REMOTE CONTROL</text>
+  <text x="444" y="272" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#B7B1D9">Tam ekran · kendini güncelleyen hafif Android istemcisi</text>
 </svg>

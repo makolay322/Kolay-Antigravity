@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate legacy 192x192 PNG launcher icon from the official Google Antigravity path in neon purple/cyan/magenta."""
+"""Generate legacy 192x192 PNG launcher icon from the official Google Antigravity path in 3-theme Takimyildiz/Sicak palette."""
 import math
 import os
 import struct
@@ -16,6 +16,14 @@ BEZIERS = [
     (( 27.0602,140.625), ( 15.8102,151.875), ( 27.9977,154.688), ( 35.4977,149.062)),
     (( 35.4977,149.062), ( 64.5602,129.375), ( 62.6852, 94.6875), ( 89.8727, 94.6875)),
     (( 89.8727, 94.6875), (117.060, 94.6875), (115.185,129.375), (144.248,149.062)),
+]
+
+# Crisp constellation stars (cx, cy, radius, alpha) matching ic_launcher_bg.xml
+STARS = [
+    (46.0, 52.0, 1.35, 0.80),
+    (146.0, 54.0, 1.50, 0.95),
+    (38.0, 94.0, 1.15, 0.60),
+    (152.0, 98.0, 1.25, 0.75),
 ]
 
 
@@ -75,14 +83,24 @@ def blend_over(base, fg, alpha):
     )
 
 
+def sky_color(y):
+    # Takimyildiz deep sky vertical gradient: #16132B -> #100E1A -> #0B0A14
+    t = max(0.0, min(1.0, y / SIZE))
+    if t < 0.5:
+        u = t * 2.0
+        return (lerp(22.0, 16.0, u), lerp(19.0, 14.0, u), lerp(43.0, 26.0, u))
+    u = (t - 0.5) * 2.0
+    return (lerp(16.0, 11.0, u), lerp(14.0, 10.0, u), lerp(26.0, 20.0, u))
+
+
 def neon_color(x, y):
-    # Linear diagonal gradient from Cyan #00F5FF -> Neon Violet #B86BFF -> Magenta #FF2BD6
+    # Stroke-free 3-theme gradient: #7FD1FF -> #B6A4FF -> #E58B6C
     t = max(0.0, min(1.0, ((x - 36.0) * 0.72 + (y - 40.0) * 0.68) / 150.0))
     if t < 0.5:
         u = t * 2.0
-        return (lerp(0.0, 184.0, u), lerp(245.0, 107.0, u), lerp(255.0, 255.0, u))
+        return (lerp(127.0, 182.0, u), lerp(209.0, 164.0, u), lerp(255.0, 255.0, u))
     u = (t - 0.5) * 2.0
-    return (lerp(184.0, 255.0, u), lerp(107.0, 43.0, u), lerp(255.0, 214.0, u))
+    return (lerp(182.0, 229.0, u), lerp(164.0, 139.0, u), lerp(255.0, 108.0, u))
 
 
 def rounded_rect_sdf(x, y, margin=8.0, radius=38.0):
@@ -111,14 +129,14 @@ def main():
     poly = sample_polygon()
     xs = [p[0] for p in poly]
     ys = [p[1] for p in poly]
-    min_x, max_x = int(min(xs) - 22), int(max(xs) + 22)
-    min_y, max_y = int(min(ys) - 22), int(max(ys) + 22)
+    min_x, max_x = int(min(xs) - 4), int(max(xs) + 4)
+    min_y, max_y = int(min(ys) - 4), int(max(ys) + 4)
 
     out = bytearray(SIZE * SIZE * 4)
-    bg_obs = (11.0, 7.0, 19.0)
 
     for py in range(SIZE):
         y = py + 0.5
+        base_sky = sky_color(y)
         for px in range(SIZE):
             x = px + 0.5
             rd = rounded_rect_sdf(x, y)
@@ -126,26 +144,25 @@ def main():
             if bg_alpha <= 0.0:
                 continue
 
-            # Subtle radial neon ambient background glow
-            r_dist = math.hypot(x - 96.0, y - 92.0) / 88.0
-            amb = max(0.0, 1.0 - r_dist) ** 2.0
-            col = blend_over(bg_obs, (120.0, 58.0, 210.0), amb * 0.24)
+            # Soft radial ambient glow (#2EB6A4FF)
+            r_dist = math.hypot(x - 96.0, y - 89.0) / 82.0
+            amb = max(0.0, 1.0 - r_dist) ** 1.8
+            col = blend_over(base_sky, (182.0, 164.0, 255.0), amb * 0.18)
+
+            # Tiny crisp #ECE9FF stars
+            for sx, sy, sr, sa in STARS:
+                sd_star = math.hypot(x - sx, y - sy) - sr
+                if sd_star < 0.7:
+                    star_a = max(0.0, min(1.0, 0.6 - sd_star)) * sa
+                    col = blend_over(col, (236.0, 233.0, 255.0), star_a)
 
             if min_x <= px <= max_x and min_y <= py <= max_y:
                 inside = point_in_poly(x, y, poly)
                 d = dist_to_segments(x, y, poly)
                 sd = -d if inside else d
-                nc = neon_color(x, y)
-
-                if sd > 0.0:
-                    # Soft outer neon glow falloff
-                    glow_outer = math.exp(-(sd * sd) / 140.0) * 0.32
-                    glow_inner = math.exp(-(sd * sd) / 22.0) * 0.55
-                    col = blend_over(col, (0.0, 245.0, 255.0), glow_outer * 0.6)
-                    col = blend_over(col, nc, glow_inner)
-
-                fill_alpha = max(0.0, min(1.0, 0.7 - sd))
-                col = blend_over(col, nc, fill_alpha)
+                if sd < 0.7:
+                    fill_alpha = max(0.0, min(1.0, 0.7 - sd))
+                    col = blend_over(col, neon_color(x, y), fill_alpha)
 
             idx = (py * SIZE + px) * 4
             out[idx] = max(0, min(255, int(round(col[0]))))

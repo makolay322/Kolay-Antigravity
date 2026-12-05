@@ -49,6 +49,7 @@ final class Upd {
     static final int N_READY = 71;
     static final int N_DONE = 72;
     private static final long LAUNCH_COOLDOWN_MS = 5L * 60 * 1000;
+    private static final long OFFER_COOLDOWN_MS = 24L * 60 * 60 * 1000;
     private static final long MAX_APK_BYTES = 50L << 20;
 
     static boolean trustedHost(String host) {
@@ -144,13 +145,18 @@ final class Upd {
         }
         SharedPreferences p = sp(a);
         long stagedVc = p.getLong("staged_vc", -1);
-        if (stagedVc <= 0 || p.getLong("offered_vc", 0) == stagedVc) return;
-        p.edit().putLong("offered_vc", stagedVc).apply();
+        long now = System.currentTimeMillis();
+        if (stagedVc <= 0) return;
+        if (p.getLong("offered_vc", 0) == stagedVc && now - p.getLong("offered_at", 0) < OFFER_COOLDOWN_MS) {
+            return;
+        }
+        p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", now).apply();
         new AlertDialog.Builder(a)
             .setTitle("Yeni sürüm hazır")
             .setMessage("Antigravity " + stagedName(a) + " indirildi ve doğrulandı. Şimdi kurulsun mu?")
             .setPositiveButton("Şimdi kur", (d, w) -> installFg(a))
-            .setNegativeButton("Sonra", null)
+            .setNegativeButton("Sonra", (d, w) -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
+            .setOnCancelListener(d -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
             .show();
     }
 
@@ -275,7 +281,13 @@ final class Upd {
 
     static void clear(Context c) {
         staged(c).delete();
-        sp(c).edit().remove("staged_vc").remove("staged_name").remove("staged_sha").apply();
+        sp(c).edit()
+            .remove("staged_vc")
+            .remove("staged_name")
+            .remove("staged_sha")
+            .remove("offered_vc")
+            .remove("offered_at")
+            .apply();
     }
 
     @SuppressWarnings("deprecation")

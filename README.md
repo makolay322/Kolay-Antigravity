@@ -1,10 +1,11 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Kolay Antigravity" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><img alt="Son sürüm" src="https://img.shields.io/github/v/release/makolay322/Kolay-Antigravity?label=son%20s%C3%BCr%C3%BCm&color=00C9E0"></a>
+  <a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><img alt="Son sürüm v1.3.0" src="https://img.shields.io/github/v/release/makolay322/Kolay-Antigravity?label=son%20s%C3%BCr%C3%BCm&color=D97757"></a>
   <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="Tek APK" src="https://img.shields.io/badge/boyut-~50%20KB-B86BFF">
-  <img alt="Güncelleme imzalı" src="https://img.shields.io/badge/g%C3%BCncelleme-ECDSA%20imzal%C4%B1-FF2BD6">
+  <img alt="v1.3.0" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.3.0-7FD1FF">
+  <img alt="Tek APK" src="https://img.shields.io/badge/boyut-~50%20KB-B6A4FF">
+  <img alt="Güncelleme imzalı" src="https://img.shields.io/badge/g%C3%BCncelleme-ECDSA%20imzal%C4%B1-4C6FD9">
 </p>
 
 <p align="center">
@@ -18,15 +19,16 @@
 > **Antigravity**, [antigravity.google.com Remote Control](https://antigravity.google.com/remote/view/remote-control) örnek listesini adres çubuğu olmadan, tam ekran WebView içinde doğrudan açan hafif Android istemcisidir.
 > Açılışta GitHub Releases üzerinden yeni sürümü denetler, **ECDSA P-256 imzasını doğrular** ve kendini günceller.
 
-<p align="center"><a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><b>⬇ Antigravity.apk'yı indir</b></a></p>
+<p align="center"><a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><b>⬇ Antigravity.apk'yı indir (v1.3.0)</b></a></p>
 
 ## ✨ Özellikler
 
 | Özellik | Açıklama |
 |---|---|
 | **Doğrudan Remote Control** | Uygulama açılır açılmaz `/remote/view/remote-control` görünümüne gider; çalışan Remote Control örneklerini seçip kullanmayı sağlar. |
-| **Tam ekran ve akış içi** | Tarayıcı adres çubuğu yoktur; ince üst yükleme çubuğu, aydınlık/karanlık tema uyumu, dosya seçici ve indirme desteği içerir. |
-| **Oturum kalıcılığı** | WebView çerezleri ve Google oturum pencereleri (popup) uygulama içinde yönetilir; dış bağlantılar sistem tarayıcısına yönlendirilir. |
+| **Gerçek tam ekran ve çentik uyumu** | Durum çubuğu gizli ve çentik/ekran kesimiyle uyumlu uçtan uca görünüm; klavye, 3 düğmeli gezinme ve HTML5 tam ekran video desteğini korur. |
+| **Tema uyumlu yerel yüzeyler** | Açık (`Kağıt atlas`) ve koyu (`Takımyıldız`) sistem temasını anlık izler; temalı hata ekranı, tek renkli uyarlanabilir ikon (`monochrome`) ve ince üst yükleme çubuğu sunar. |
+| **Oturum, dosya ve indirme desteği** | Google oturum pencereleri (popup) başlık çubuklu kompakt katmanda yönetilir; çoklu dosya yükleme ve `http(s)` / `data:` / `blob:` indirmeleri desteklenir. |
 | **Açılışta kendini güncelleme** | Her açılışta (5 dk aralıkla) `manifest.json` denetlenir; SHA-256 + ECDSA P-256 imza + sertifika kontrolünden sonra kullanıcı onayıyla `PackageInstaller` üzerinden güncellenir. |
 | **Ultra hafif yapı** | Harici kütüphane, Gradle bağımlılığı veya arka plan servisi olmadan saf Android SDK ile derlenir. |
 
