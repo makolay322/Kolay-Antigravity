@@ -151,13 +151,17 @@ final class Upd {
             return;
         }
         p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", now).apply();
-        new AlertDialog.Builder(a)
-            .setTitle("Yeni sürüm hazır")
-            .setMessage("Antigravity " + stagedName(a) + " indirildi ve doğrulandı. Şimdi kurulsun mu?")
-            .setPositiveButton("Şimdi kur", (d, w) -> installFg(a))
-            .setNegativeButton("Sonra", (d, w) -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
-            .setOnCancelListener(d -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
-            .show();
+        try {
+            new AlertDialog.Builder(a)
+                .setTitle("Yeni sürüm hazır")
+                .setMessage("Antigravity " + stagedName(a) + " indirildi ve doğrulandı. Şimdi kurulsun mu?")
+                .setPositiveButton("Şimdi kur", (d, w) -> installFg(a))
+                .setNegativeButton("Sonra", (d, w) -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
+                .setOnCancelListener(d -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
+                .show();
+        } catch (RuntimeException ignored) {
+            // Avoid BadTokenException if window tears down concurrently.
+        }
     }
 
     static void installFg(Activity a) {

@@ -1,9 +1,9 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Kolay Antigravity" width="100%"></p>
 
 <p align="center">
-  <a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><img alt="Son sürüm v1.3.0" src="https://img.shields.io/github/v/release/makolay322/Kolay-Antigravity?label=son%20s%C3%BCr%C3%BCm&color=D97757"></a>
+  <a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><img alt="Son sürüm v1.3.1" src="https://img.shields.io/github/v/release/makolay322/Kolay-Antigravity?label=son%20s%C3%BCr%C3%BCm&color=D97757"></a>
   <img alt="Android 7+" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white">
-  <img alt="v1.3.0" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.3.0-7FD1FF">
+  <img alt="v1.3.1" src="https://img.shields.io/badge/s%C3%BCr%C3%BCm-v1.3.1-7FD1FF">
   <img alt="Tek APK" src="https://img.shields.io/badge/boyut-~50%20KB-B6A4FF">
   <img alt="Güncelleme imzalı" src="https://img.shields.io/badge/g%C3%BCncelleme-ECDSA%20imzal%C4%B1-4C6FD9">
 </p>
@@ -19,7 +19,7 @@
 > **Antigravity**, [antigravity.google.com Remote Control](https://antigravity.google.com/remote/view/remote-control) örnek listesini adres çubuğu olmadan, tam ekran WebView içinde doğrudan açan hafif Android istemcisidir.
 > Açılışta GitHub Releases üzerinden yeni sürümü denetler, **ECDSA P-256 imzasını doğrular** ve kendini günceller.
 
-<p align="center"><a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><b>⬇ Antigravity.apk'yı indir (v1.3.0)</b></a></p>
+<p align="center"><a href="https://github.com/makolay322/Kolay-Antigravity/releases/latest"><b>⬇ Antigravity.apk'yı indir (v1.3.1)</b></a></p>
 
 ## ✨ Özellikler
 

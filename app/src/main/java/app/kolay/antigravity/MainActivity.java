@@ -115,7 +115,7 @@ public final class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         nightMode = isNight(getResources().getConfiguration());
-        configureWindow();
+        prepareWindow();
 
         root = new FrameLayout(this);
         root.setBackgroundColor(bgColor());
@@ -142,24 +142,26 @@ public final class MainActivity extends Activity {
 
         root.setOnApplyWindowInsetsListener((v, insets) -> handleWindowInsets(insets));
         setContentView(root);
-        configureWindow();
+        root.post(() -> {
+            applySystemBars();
+            requestNotifPermissionOnce();
+        });
         applyCutoutTopPadding();
 
-        requestNotifPermissionOnce();
         webView.loadUrl(START_URL);
     }
 
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) configureWindow();
+        if (hasFocus) applySystemBars();
     }
 
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         nightMode = isNight(newConfig);
-        configureWindow();
+        applySystemBars();
         applyTheme();
     }
 
@@ -258,50 +260,71 @@ public final class MainActivity extends Activity {
     }
 
     private void requestNotifPermissionOnce() {
-        if (Build.VERSION.SDK_INT < 33) return;
+        if (Build.VERSION.SDK_INT < 33 || isFinishing() || isDestroyed()) return;
         if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
         SharedPreferences sp = getSharedPreferences("ui", MODE_PRIVATE);
         if (sp.getBoolean("asked_notif", false)) return;
         sp.edit().putBoolean("asked_notif", true).apply();
-        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERM);
+        try {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF_PERM);
+        } catch (RuntimeException ignored) {
+            // Some OEM ROMs may throw if permission dialog cannot open during teardown.
+        }
     }
 
-    private void configureWindow() {
+    private void prepareWindow() {
         Window w = getWindow();
-        w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-        w.setStatusBarColor(Color.TRANSPARENT);
-        w.setNavigationBarColor(Color.TRANSPARENT);
+        if (w == null) return;
+        try {
+            w.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            w.setStatusBarColor(Color.TRANSPARENT);
+            w.setNavigationBarColor(Color.TRANSPARENT);
 
-        if (Build.VERSION.SDK_INT >= 28) {
-            WindowManager.LayoutParams lp = w.getAttributes();
-            lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
-                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            w.setAttributes(lp);
-        }
-
-        if (Build.VERSION.SDK_INT >= 29) {
-            w.setStatusBarContrastEnforced(false);
-            w.setNavigationBarContrastEnforced(false);
-        }
-
-        if (Build.VERSION.SDK_INT >= 30) {
-            w.setDecorFitsSystemWindows(false);
-            WindowInsetsController ic = w.getInsetsController();
-            if (ic != null) {
-                ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                if (customView != null) {
-                    ic.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-                } else {
-                    ic.show(WindowInsets.Type.navigationBars());
-                    ic.hide(WindowInsets.Type.statusBars());
-                }
-                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-                ic.setSystemBarsAppearance(nightMode ? 0 : mask, mask);
+            if (Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams lp = w.getAttributes();
+                lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                        ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                        : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lp);
             }
-        } else {
-            configureLegacySystemUi(w);
+
+            if (Build.VERSION.SDK_INT >= 29) {
+                w.setStatusBarContrastEnforced(false);
+                w.setNavigationBarContrastEnforced(false);
+            }
+
+            if (Build.VERSION.SDK_INT >= 30) {
+                w.setDecorFitsSystemWindows(false);
+            }
+        } catch (RuntimeException ignored) {
+            // Protect against OEM ROM restrictions before decor installation.
+        }
+    }
+
+    private void applySystemBars() {
+        if (isFinishing() || isDestroyed()) return;
+        Window w = getWindow();
+        if (w == null) return;
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                WindowInsetsController ic = w.getInsetsController();
+                if (ic != null) {
+                    ic.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                    if (customView != null) {
+                        ic.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+                    } else {
+                        ic.show(WindowInsets.Type.navigationBars());
+                        ic.hide(WindowInsets.Type.statusBars());
+                    }
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    ic.setSystemBarsAppearance(nightMode ? 0 : mask, mask);
+                }
+            } else {
+                configureLegacySystemUi(w);
+            }
+        } catch (RuntimeException ignored) {
+            // Avoid crashes from OEM WindowInsetsController implementations.
         }
     }
 
@@ -325,19 +348,24 @@ public final class MainActivity extends Activity {
     }
 
     private WindowInsets handleWindowInsets(WindowInsets insets) {
-        if (Build.VERSION.SDK_INT >= 30) {
-            Insets nav = insets.getInsets(WindowInsets.Type.navigationBars());
-            Insets ime = insets.getInsets(WindowInsets.Type.ime());
-            Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
-            int left = Math.max(nav.left, cut.left);
-            int right = Math.max(nav.right, cut.right);
-            int bottom = ime.bottom > 0 ? ime.bottom : (nav.bottom > dp(32) ? nav.bottom : 0);
-            cutTop = cut.top;
-            root.setPadding(left, 0, right, bottom);
-            applyCutoutTopPadding();
-            return WindowInsets.CONSUMED;
+        if (insets == null || root == null) return insets;
+        try {
+            if (Build.VERSION.SDK_INT >= 30) {
+                Insets nav = insets.getInsets(WindowInsets.Type.navigationBars());
+                Insets ime = insets.getInsets(WindowInsets.Type.ime());
+                Insets cut = insets.getInsets(WindowInsets.Type.displayCutout());
+                int left = Math.max(nav.left, cut.left);
+                int right = Math.max(nav.right, cut.right);
+                int bottom = ime.bottom > 0 ? ime.bottom : (nav.bottom > dp(32) ? nav.bottom : 0);
+                cutTop = cut.top;
+                applyRootPadding(left, 0, right, bottom);
+                applyCutoutTopPadding();
+                return WindowInsets.CONSUMED;
+            }
+            return handleLegacyInsets(insets);
+        } catch (RuntimeException e) {
+            return insets;
         }
-        return handleLegacyInsets(insets);
     }
 
     @SuppressWarnings("deprecation")
@@ -355,9 +383,18 @@ public final class MainActivity extends Activity {
         int right = Math.max(insets.getSystemWindowInsetRight(), cutRight);
         int bottom = insets.getSystemWindowInsetBottom();
         cutTop = cutTopVal;
-        root.setPadding(left, 0, right, bottom);
+        applyRootPadding(left, 0, right, bottom);
         applyCutoutTopPadding();
         return insets.consumeSystemWindowInsets();
+    }
+
+    private void applyRootPadding(int left, int top, int right, int bottom) {
+        if (root.getPaddingLeft() != left
+                || root.getPaddingTop() != top
+                || root.getPaddingRight() != right
+                || root.getPaddingBottom() != bottom) {
+            root.setPadding(left, top, right, bottom);
+        }
     }
 
     private void applyCutoutTopPadding() {
@@ -383,6 +420,7 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView v, String url, Bitmap favicon) {
+                if (isFinishing() || isDestroyed()) return;
                 if (isHttpUriString(url)) lastUrl = url;
                 hideError();
                 if (progressBar.getVisibility() != View.VISIBLE) {
@@ -394,11 +432,14 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 CookieManager.getInstance().flush();
-                progressBar.setVisibility(View.GONE);
+                if (!isFinishing() && !isDestroyed()) {
+                    progressBar.setVisibility(View.GONE);
+                }
             }
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
+                if (isFinishing() || isDestroyed()) return;
                 if (req.isForMainFrame()) {
                     progressBar.setVisibility(View.GONE);
                     CharSequence desc = err != null ? err.getDescription() : null;
@@ -416,6 +457,7 @@ public final class MainActivity extends Activity {
         w.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView v, int p) {
+                if (isFinishing() || isDestroyed()) return;
                 if (p >= 100) {
                     progressBar.setProgress(100);
                     progressBar.setVisibility(View.GONE);
@@ -461,7 +503,7 @@ public final class MainActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         view.setBackgroundColor(Color.BLACK);
         root.addView(view, new FrameLayout.LayoutParams(-1, -1));
-        configureWindow();
+        applySystemBars();
     }
 
     private void hideCustomView() {
@@ -473,7 +515,7 @@ public final class MainActivity extends Activity {
             customViewCallback.onCustomViewHidden();
             customViewCallback = null;
         }
-        configureWindow();
+        applySystemBars();
     }
 
     private void configureWebView(WebView w, boolean isPopup) {
@@ -639,6 +681,10 @@ public final class MainActivity extends Activity {
     }
 
     private boolean openPopupWindow(Message resultMsg) {
+        if (isFinishing() || isDestroyed() || resultMsg == null || !(resultMsg.obj instanceof WebView.WebViewTransport)) {
+            closePopup();
+            return false;
+        }
         closePopup();
         popupTitle.setText("Oturum");
         popupHost.setText("");
@@ -658,6 +704,7 @@ public final class MainActivity extends Activity {
 
             @Override
             public void onPageStarted(WebView v, String url, Bitmap favicon) {
+                if (isFinishing() || isDestroyed()) return;
                 popupErrorBox.setVisibility(View.GONE);
                 if (isHttpUriString(url)) lastPopupUrl = url;
                 updatePopupMeta(v.getTitle(), url);
@@ -670,12 +717,14 @@ public final class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView v, String url) {
                 CookieManager.getInstance().flush();
+                if (isFinishing() || isDestroyed()) return;
                 popupProgress.setVisibility(View.GONE);
                 updatePopupMeta(v.getTitle(), url);
             }
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
+                if (isFinishing() || isDestroyed()) return;
                 if (req.isForMainFrame()) {
                     popupProgress.setVisibility(View.GONE);
                     CharSequence desc = err != null ? err.getDescription() : null;
@@ -693,6 +742,7 @@ public final class MainActivity extends Activity {
         popup.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onProgressChanged(WebView v, int p) {
+                if (isFinishing() || isDestroyed()) return;
                 if (p >= 100) {
                     popupProgress.setProgress(100);
                     popupProgress.setVisibility(View.GONE);
@@ -762,6 +812,10 @@ public final class MainActivity extends Activity {
 
     private void recoverPrimaryWebView(WebView crashed) {
         destroyWebView(crashed);
+        if (isFinishing() || isDestroyed() || root == null) {
+            webView = null;
+            return;
+        }
         webView = createPrimaryWebView();
         root.addView(webView, 0, new FrameLayout.LayoutParams(-1, -1));
         webView.loadUrl(lastUrl != null ? lastUrl : START_URL);
@@ -1013,8 +1067,11 @@ public final class MainActivity extends Activity {
             shape.setColor(surfaceColor());
             shape.setStroke(Math.max(1, dp(1)), lineStrongColor());
         }
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(dp(12));
+        mask.setColor(0xFFFFFFFF);
         int ripple = primary ? 0x33FFFFFF : (nightMode ? 0x2AB6A4FF : 0x20A8481F);
-        btn.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), shape, shape));
+        btn.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), shape, mask));
     }
 
     private void styleIconButton(TextView btn) {
