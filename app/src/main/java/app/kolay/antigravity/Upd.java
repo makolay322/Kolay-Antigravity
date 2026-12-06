@@ -1,7 +1,7 @@
 package app.kolay.antigravity;
 
 import android.app.Activity;
-import android.app.AlertDialog;
+import android.app.Dialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -13,9 +13,22 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.Signature;
+import android.content.res.ColorStateList;
+import android.content.res.Configuration;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.view.Window;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -151,17 +164,126 @@ final class Upd {
             return;
         }
         p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", now).apply();
+        boolean night = (a.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        float density = a.getResources().getDisplayMetrics().density;
+        int surface = night ? 0xFF1C1930 : 0xFFFFFDF8;
+        int surface2 = night ? 0xFF28233F : 0xFFEFE8DC;
+        int line = night ? 0x24C8BEFF : 0x243C2819;
+        int lineStrong = night ? 0x42C8BEFF : 0x423C2819;
+        int ink = night ? 0xFFECE9FF : 0xFF2A2119;
+        int sub = night ? 0xFFB7B1D9 : 0xFF5A4F46;
+        int accent = night ? 0xFFB6A4FF : 0xFFA8481F;
+        int btnInk = night ? 0xFF17132B : 0xFFFFFFFF;
+        int accentSoft = night ? 0x29B6A4FF : 0x1FB9532F;
+        int cardR = night ? 20 : 12;
+        int btnR = night ? 12 : 8;
+        int pillR = night ? 999 : 6;
+        int ripplePri = 0x33FFFFFF;
+        int rippleSec = night ? 0x2AB6A4FF : 0x20A8481F;
+
+        Dialog d = new Dialog(a);
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        FrameLayout wrap = new FrameLayout(a);
+        wrap.setPadding(Math.round(24 * density), 0, Math.round(24 * density), 0);
+
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(Math.round(22 * density), Math.round(20 * density), Math.round(22 * density), Math.round(20 * density));
+        card.setBackground(dialogBox(surface, line, cardR, density));
+
+        String ver = stagedName(a);
+        TextView pill = new TextView(a);
+        pill.setText(ver.isEmpty() ? "Yeni sürüm" : "v" + ver);
+        pill.setTextSize(12);
+        pill.setTypeface(Typeface.DEFAULT_BOLD);
+        pill.setTextColor(accent);
+        pill.setPadding(Math.round(10 * density), Math.round(4 * density), Math.round(10 * density), Math.round(4 * density));
+        pill.setBackground(dialogBox(accentSoft, 0, pillR, density));
+        card.addView(pill, new LinearLayout.LayoutParams(-2, -2));
+
+        TextView title = new TextView(a);
+        title.setText("Yeni sürüm hazır");
+        title.setTextSize(19);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        title.setTextColor(ink);
+        LinearLayout.LayoutParams tLp = new LinearLayout.LayoutParams(-1, -2);
+        tLp.topMargin = Math.round(12 * density);
+        card.addView(title, tLp);
+
+        TextView msg = new TextView(a);
+        msg.setText("Antigravity " + ver + " indirildi ve doğrulandı. Şimdi kurulsun mu?");
+        msg.setTextSize(14);
+        msg.setTextColor(sub);
+        msg.setLineSpacing(0, 1.25f);
+        LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(-1, -2);
+        mLp.topMargin = Math.round(8 * density);
+        card.addView(msg, mLp);
+
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rLp = new LinearLayout.LayoutParams(-1, -2);
+        rLp.topMargin = Math.round(20 * density);
+
+        TextView later = dialogButton(a, "Sonra", false, ink, btnInk, accent, surface2, lineStrong, btnR, rippleSec, density);
+        later.setOnClickListener(v -> {
+            p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply();
+            d.dismiss();
+        });
+        LinearLayout.LayoutParams lLp = new LinearLayout.LayoutParams(0, -2, 1f);
+        lLp.rightMargin = Math.round(10 * density);
+        row.addView(later, lLp);
+
+        TextView installBtn = dialogButton(a, "Şimdi kur", true, ink, btnInk, accent, surface2, lineStrong, btnR, ripplePri, density);
+        installBtn.setOnClickListener(v -> {
+            d.dismiss();
+            installFg(a);
+        });
+        row.addView(installBtn, new LinearLayout.LayoutParams(0, -2, 1f));
+        card.addView(row, rLp);
+
+        wrap.addView(card, new FrameLayout.LayoutParams(-1, -2));
+        d.setContentView(wrap);
+        d.setOnCancelListener(x -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply());
+
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            w.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            w.setGravity(Gravity.CENTER);
+            w.setDimAmount(night ? 0.65f : 0.42f);
+        }
         try {
-            new AlertDialog.Builder(a)
-                .setTitle("Yeni sürüm hazır")
-                .setMessage("Antigravity " + stagedName(a) + " indirildi ve doğrulandı. Şimdi kurulsun mu?")
-                .setPositiveButton("Şimdi kur", (d, w) -> installFg(a))
-                .setNegativeButton("Sonra", (d, w) -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
-                .setOnCancelListener(d -> p.edit().putLong("offered_vc", stagedVc).putLong("offered_at", System.currentTimeMillis()).apply())
-                .show();
+            d.show();
         } catch (RuntimeException ignored) {
             // Avoid BadTokenException if window tears down concurrently.
         }
+    }
+
+    private static GradientDrawable dialogBox(int fill, int stroke, float radiusDp, float density) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill);
+        g.setCornerRadius(radiusDp * density);
+        if (stroke != 0) g.setStroke(Math.max(1, Math.round(density)), stroke);
+        return g;
+    }
+
+    private static TextView dialogButton(
+            Activity a, String label, boolean primary,
+            int ink, int btnInk, int accent, int surface2, int lineStrong,
+            float radiusDp, int rippleColor, float density) {
+        TextView btn = new TextView(a);
+        btn.setText(label);
+        btn.setTextSize(14);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setGravity(Gravity.CENTER);
+        btn.setMinHeight(Math.round(46 * density));
+        btn.setPadding(Math.round(16 * density), Math.round(10 * density), Math.round(16 * density), Math.round(10 * density));
+        btn.setTextColor(primary ? btnInk : ink);
+        GradientDrawable shape = dialogBox(primary ? accent : surface2, primary ? 0 : lineStrong, radiusDp, density);
+        GradientDrawable mask = dialogBox(0xFFFFFFFF, 0, radiusDp, density);
+        btn.setBackground(new RippleDrawable(ColorStateList.valueOf(rippleColor), shape, mask));
+        return btn;
     }
 
     static void installFg(Activity a) {
