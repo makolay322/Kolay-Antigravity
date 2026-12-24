@@ -17,7 +17,7 @@ A lightweight, zero-dependency fullscreen Android WebView client that opened [an
 ## Last Compatible Release
 
 - **Final release:** **[`v1.3.2`](https://github.com/makolay322/Kolay-Antigravity/releases/tag/v1.3.2)** (`Antigravity.apk`, Android 7.0+ / API 24+, ~53 KB)
-- Existing release artifacts remain downloadable for archival use, but the app is no longer maintained or included in the active Kolay Hub catalog.
+- Existing release artifacts remain downloadable for archival use, but the app is no longer maintained or included in the active Kolay apps.
 
 ## Historical Features
 
